@@ -1993,3 +1993,63 @@ body.admin-edit-armed [data-admin-edit]:hover {
     box-shadow: 0 4px 14px rgba(0,0,0,.35) !important;
   }
 }
+
+/* Broken image placeholder */
+img.img-broken {
+  object-fit: contain;
+  background: #e8f0ec;
+  min-height: 120px;
+  opacity: 0.7;
+}
+
+/* Video modal mobile fullscreen */
+@media (max-width: 768px) {
+  #videoModal.modal {
+    padding: 0 !important;
+    place-items: stretch !important;
+    background: #000 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #videoModal.modal.open {
+    display: block !important;
+  }
+  #videoModal .modal-inner {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #000 !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  #videoModal .modal-inner iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    background: #000 !important;
+  }
+  #videoModal .modal-close {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top, 0px)) !important;
+    right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    z-index: 230 !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35) !important;
+  }
+  /* Saat browser fullscreen, sembunyikan chrome situs */
+  #videoModal:fullscreen,
+  #videoModal .modal-inner:fullscreen {
+    background: #000 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
