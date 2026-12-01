@@ -4,6 +4,50 @@
   const DATA_URL = 'data/site.json';
   const STORAGE_KEY = 'sdit_di_site_data_v1';
 
+
+  /** Path aset + fallback ke domain produksi jika file belum ada di repo trial */
+  function assetUrl(path) {
+    if (!path) return '';
+    var p = String(path).trim();
+    if (/^https?:\/\//i.test(p) || p.indexOf('data:') === 0) return p;
+    p = p.replace(/^\/+/, '');
+    return p.split('/').map(function (seg) {
+      try { return encodeURIComponent(decodeURIComponent(seg)); }
+      catch (_) { return encodeURIComponent(seg); }
+    }).join('/');
+  }
+  function withImgFallback(imgEl, primaryPath) {
+    if (!imgEl || !primaryPath) return;
+    var primary = assetUrl(primaryPath);
+    // absolute URL (sudah full) biarkan
+    if (/^https?:\/\//i.test(String(primaryPath).trim())) {
+      imgEl.src = String(primaryPath).trim();
+    } else {
+      imgEl.src = primary;
+    }
+    imgEl.loading = imgEl.loading || 'lazy';
+    var tried = false;
+    imgEl.onerror = function () {
+      if (tried) {
+        imgEl.onerror = null;
+        imgEl.classList.add('img-broken');
+        return;
+      }
+      tried = true;
+      var conf = window.SDIT_CONFIG || {};
+      var base = (conf.assetFallbackBase || 'https://sditdaarulistiqomah.sch.id/').replace(/\/?$/, '/');
+      var rel = primary.replace(/^\//, '');
+      if (/^https?:\/\//i.test(String(primaryPath).trim())) {
+        // already absolute failed — mark broken
+        imgEl.onerror = null;
+        imgEl.classList.add('img-broken');
+        return;
+      }
+      imgEl.src = base + rel;
+    };
+  }
+
+
   async function loadData() {
     const c = window.SDIT_CONFIG || {};
     const DATA_URL = 'data/site.json';
