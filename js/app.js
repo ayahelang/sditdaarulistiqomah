@@ -611,7 +611,11 @@
   function makeGalleryCard(g) {
     const isIg = g.source === 'instagram' || (g.url && g.url.indexOf('instagram.com') !== -1);
     const children = [];
-    if (g.image) children.push(el('img', { src: g.image, alt: g.title || '', loading: 'lazy' }));
+    if (g.image) {
+      const im = el('img', { alt: g.title || '', loading: 'lazy' });
+      withImgFallback(im, g.image);
+      children.push(im);
+    }
     else children.push(el('div', { class: 'gallery-placeholder' }, [isIg ? 'Instagram' : 'Foto']));
 
     const capKids = [g.title || 'Foto'];
@@ -785,7 +789,9 @@
       }, []);
       const thumbWrap = el('div', { class: 'gg-summary-thumb' }, []);
       if (first && first.image) {
-        thumbWrap.appendChild(el('img', { src: first.image, alt: first.title || '', loading: 'lazy' }));
+        const im = el('img', { alt: first.title || '', loading: 'lazy' });
+        withImgFallback(im, first.image);
+        thumbWrap.appendChild(im);
       } else {
         thumbWrap.appendChild(el('div', { class: 'gallery-placeholder' }, ['Foto']));
       }
@@ -2252,7 +2258,7 @@
     if (!lb || !img) return;
     setupLightboxZoom();
     lbResetZoom();
-    img.src = src;
+    img.src = assetUrl(src);
     img.alt = title || '';
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -2263,12 +2269,22 @@
     lbResetZoom();
     document.body.style.overflow = '';
   }
+    function isMobileVideoUi() {
+    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  }
+  function videoModalChrome(show) {
+    const m = document.getElementById('videoModal');
+    if (!m) return;
+    m.classList.toggle('is-mobile-fs', !!show && isMobileVideoUi());
+  }
   function openVideo(id) {
     const m = document.getElementById('videoModal');
     const frame = document.getElementById('videoFrame');
     if (!m || !frame || !id) return;
-    frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0';
+    // playsinline + modest controls; kontrol YT auto-hide di bawah
+    frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
     m.classList.add('open');
+    videoModalChrome(true);
     document.body.style.overflow = 'hidden';
   }
   function openEmbed(embedUrl) {
@@ -2276,20 +2292,37 @@
     const frame = document.getElementById('videoFrame');
     if (!m || !frame || !embedUrl) return;
     var src = String(embedUrl);
-    // Google Drive preview: pastikan parameter ramah mobile
     if (/drive\.google\.com\/file\/d\//.test(src) && src.indexOf('/preview') >= 0) {
       if (src.indexOf('?') < 0) src += '?usp=drivesdk';
     }
     frame.src = src;
     m.classList.add('open');
+    videoModalChrome(true);
     document.body.style.overflow = 'hidden';
+    // Mobile: minta fullscreen browser agar chrome player Drive lebih minimal
+    if (isMobileVideoUi()) {
+      setTimeout(function () {
+        var el = m.querySelector('.modal-inner') || m;
+        try {
+          var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (req) req.call(el);
+        } catch (_) {}
+      }, 400);
+    }
   }
   function closeVideo() {
     const m = document.getElementById('videoModal');
     const frame = document.getElementById('videoFrame');
     if (frame) frame.src = '';
-    if (m) m.classList.remove('open');
+    if (m) {
+      m.classList.remove('open');
+      videoModalChrome(false);
+    }
     document.body.style.overflow = '';
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.webkitFullscreenElement) document.webkitExitFullscreen();
+    } catch (_) {}
   }
 
 
