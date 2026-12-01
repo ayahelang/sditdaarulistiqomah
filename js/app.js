@@ -2316,10 +2316,12 @@
     function isMobileVideoUi() {
     return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
   }
-  function videoModalChrome(show) {
+    function videoModalChrome(show) {
     const m = document.getElementById('videoModal');
     if (!m) return;
-    m.classList.toggle('is-mobile-fs', !!show && isMobileVideoUi());
+    var on = !!show && isMobileVideoUi();
+    m.classList.toggle('is-mobile-fs', on);
+    document.body.classList.toggle('video-modal-open', !!show);
   }
   function openVideo(id) {
     const m = document.getElementById('videoModal');
