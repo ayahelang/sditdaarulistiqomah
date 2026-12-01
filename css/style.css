@@ -2053,3 +2053,81 @@ img.img-broken {
     height: 100% !important;
   }
 }
+
+
+/* —— Video modal mobile: full viewport + safe-area; sembunyikan chrome situs ——
+   Catatan: tombol play/seek Drive/YouTube di DALAM iframe — tidak bisa digabung
+   jadi satu baris lewat CSS situs (cross-origin). */
+body.video-modal-open {
+  overflow: hidden !important;
+}
+@media (max-width: 768px) {
+  body.video-modal-open .__shlk_follow_btn,
+  body.video-modal-open .ppdb-notif-bell,
+  body.video-modal-open .search-fab,
+  body.video-modal-open [class*="follow"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  #videoModal.modal {
+    padding: 0 !important;
+    margin: 0 !important;
+    place-items: stretch !important;
+    background: #000 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    /* full screen termasuk area gesture HP */
+    height: 100% !important;
+    height: 100dvh !important;
+    width: 100% !important;
+    max-height: none !important;
+  }
+  #videoModal.modal.open {
+    display: block !important;
+  }
+  #videoModal .modal-inner {
+    width: 100% !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #000 !important;
+    position: relative !important;
+    overflow: hidden !important;
+    /* pastikan bilah kontrol bawah player tidak terpotong UI sistem */
+    padding: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    box-sizing: border-box !important;
+  }
+  #videoModal .modal-inner iframe {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    /* sisakan sedikit ruang aman di bawah agar bar hijau player terlihat penuh */
+    bottom: env(safe-area-inset-bottom, 0px) !important;
+    width: 100% !important;
+    height: auto !important;
+    height: calc(100% - env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    background: #000 !important;
+  }
+  #videoModal .modal-close {
+    position: fixed !important;
+    top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    right: max(8px, env(safe-area-inset-right, 0px)) !important;
+    bottom: auto !important;
+    left: auto !important;
+    z-index: 240 !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4) !important;
+  }
+}
