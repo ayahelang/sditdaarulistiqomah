@@ -1943,3 +1943,53 @@ body.admin-edit-armed [data-admin-edit]:hover {
 .ppdb-notif-panel .pwd-wrap input {
   margin-bottom: 0;
 }
+
+
+/* ========== Video modal: mobile fullscreen (portrait-friendly) ==========
+   Desktop tetap 16:9 centered. Mobile: full viewport hitam, tanpa overlay hijau. */
+@media (max-width: 768px) {
+  #videoModal.modal {
+    padding: 0 !important;
+    place-items: stretch !important;
+    background: #000 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #videoModal.modal.open {
+    display: block !important;
+  }
+  #videoModal .modal-inner {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #000 !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  #videoModal .modal-inner iframe {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    background: #000 !important;
+  }
+  /* Tombol tutup: fixed pojok, tidak di atas player bar */
+  #videoModal .modal-close {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top, 0px)) !important;
+    right: max(10px, env(safe-area-inset-right, 0px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 230 !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35) !important;
+  }
+}
