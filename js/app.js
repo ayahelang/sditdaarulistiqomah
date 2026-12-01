@@ -2267,21 +2267,29 @@
     const m = document.getElementById('videoModal');
     const frame = document.getElementById('videoFrame');
     if (!m || !frame || !id) return;
-    frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+    frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0';
     m.classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
   function openEmbed(embedUrl) {
     const m = document.getElementById('videoModal');
     const frame = document.getElementById('videoFrame');
     if (!m || !frame || !embedUrl) return;
-    frame.src = embedUrl;
+    var src = String(embedUrl);
+    // Google Drive preview: pastikan parameter ramah mobile
+    if (/drive\.google\.com\/file\/d\//.test(src) && src.indexOf('/preview') >= 0) {
+      if (src.indexOf('?') < 0) src += '?usp=drivesdk';
+    }
+    frame.src = src;
     m.classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
   function closeVideo() {
     const m = document.getElementById('videoModal');
     const frame = document.getElementById('videoFrame');
     if (frame) frame.src = '';
     if (m) m.classList.remove('open');
+    document.body.style.overflow = '';
   }
 
 
