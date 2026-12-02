@@ -547,6 +547,10 @@
         <div><label>Yayasan / Naungan</label><input id="fYayasan" type="text"></div>
       </div>
       <div class="row">
+        <div><label>Foto Kepala Sekolah (URL / path)</label><input id="fPrincipalPhoto" type="text" placeholder="images/kepala.jpg atau https://…"></div>
+        <div><label>Pesan / sambutan Kepala Sekolah</label><input id="fPrincipalQuote" type="text" placeholder="Kutipan singkat"></div>
+      </div>
+      <div class="row">
         <div><label>Jam operasional</label><input id="fHours" type="text" placeholder="Senin–Jumat 07.00–15.00"></div>
         <div><label>URL Sekolah Kita / profil resmi</label><input id="fSekolahKita" type="url" placeholder="https://…"></div>
       </div>
@@ -586,6 +590,13 @@
       <p class="hint">Item di section Kegiatan. Field: Hari, Judul, Deskripsi.</p>
       <div class="list" id="activitiesList"></div>
       <div class="actions"><button class="btn btn-primary" type="button" id="btnAddActivity">+ Tambah Kegiatan</button></div>
+    </div>
+
+<div class="admin-card">
+      <h2>Statistik / Highlight (kartu di bawah carousel)</h2>
+      <p class="hint">Card premium: nilai + label + ikon. Bisa juga diedit dari frontend (Ctrl+Alt+Shift). Kosongkan semua untuk menyembunyikan baris statistik.</p>
+      <div class="list" id="statsList"></div>
+      <div class="actions"><button class="btn btn-primary" type="button" id="btnAddStat">+ Tambah statistik</button></div>
     </div>
 <div class="admin-card">
       <h2>Saran &amp; Pengaduan</h2>

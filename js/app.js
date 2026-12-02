@@ -581,13 +581,29 @@
 
   function renderStats(stats) {
     const box = document.getElementById('stats');
-    if (!box || !stats) return;
+    if (!box) return;
     box.innerHTML = '';
-    stats.forEach((s) => {
-      box.appendChild(el('div', { class: 'stat-card' }, [
-        el('strong', {}, [s.value]),
-        el('span', {}, [s.label])
-      ]));
+    const list = (stats || []).filter(function (s) {
+      return s && (String(s.value || '').trim() || String(s.label || '').trim());
+    });
+    if (!list.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    var defaultIcons = ['🏅', '📚', '⭐', '📍', '🎓', '🕌', '👥', '✨'];
+    list.forEach(function (s, idx) {
+      var icon = (s.icon && String(s.icon).trim()) || defaultIcons[idx % defaultIcons.length];
+      var card = el('div', {
+        class: 'stat-card stat-card-premium',
+        'data-admin-edit': 'stats:' + idx,
+        title: 'Ctrl+Alt+Shift + double-click untuk edit'
+      }, [
+        el('div', { class: 'stat-icon', 'aria-hidden': 'true' }, [icon]),
+        el('strong', { class: 'stat-value' }, [String(s.value || '')]),
+        el('span', { class: 'stat-label' }, [String(s.label || '')])
+      ]);
+      box.appendChild(card);
     });
   }
 
@@ -2274,12 +2290,13 @@
 
   function fillProfilIdentity(school) {
     const list = document.getElementById('identityList');
+    const card = document.getElementById('identityCard');
     if (!list || !school) return;
     var host = '';
     try { host = location.hostname || ''; } catch (_) {}
     var web = (school.domain || school.website || '').trim();
     if (!web && host && host !== 'localhost' && host !== '127.0.0.1') web = host;
-    web = web.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    web = String(web || '').replace(/^https?:\/\//i, '').replace(/\/$/, '');
     const rows = [
       ['Nama Sekolah', school.fullName || school.name],
       ['Status', school.accreditation ? ('Terkreditasi ' + school.accreditation) : (school.status || '')],
@@ -2291,13 +2308,20 @@
       ['Website', web]
     ];
     list.innerHTML = '';
+    var n = 0;
     rows.forEach(function (pair) {
-      if (!hasText(pair[1])) return;
+      var val = pair[1];
+      if (val == null || String(val).trim() === '') return;
+      n++;
       list.appendChild(el('div', { class: 'identity-row' }, [
         el('dt', {}, [pair[0]]),
-        el('dd', {}, [String(pair[1])])
+        el('dd', {}, [String(val)])
       ]));
     });
+    if (card) {
+      if (n) { card.hidden = false; card.removeAttribute('hidden'); }
+      else { card.hidden = true; }
+    }
   }
 
   function fillPrincipalCard(school, leadership) {
@@ -2305,12 +2329,24 @@
     if (!card) return;
     school = school || {};
     leadership = leadership || [];
-    var person = leadership.length ? leadership[0] : null;
+    var person = null;
+    if (leadership.length) {
+      // prefer role kepala
+      person = leadership.find(function (p) {
+        var r = String((p && (p.role || p.title)) || '').toLowerCase();
+        return r.indexOf('kepala') >= 0;
+      }) || leadership[0];
+    }
     var name = (person && person.name) || school.principal || '';
-    if (!hasText(name)) { card.hidden = true; return; }
+    if (!name || !String(name).trim()) {
+      card.hidden = true;
+      card.setAttribute('hidden', '');
+      return;
+    }
     card.hidden = false;
-    var role = (person && (person.role || person.title)) || 'Kepala Sekolah';
-    var org = school.name || 'SDIT Daarul Istiqomah';
+    card.removeAttribute('hidden');
+    var role = (person && (person.role || person.title)) || school.principalRole || 'Kepala Sekolah';
+    var org = school.name || school.fullName || 'SDIT Daarul Istiqomah';
     var photo = (person && (person.photo || person.image)) || school.principalPhoto || '';
     var quote = (person && (person.quote || person.sambutan || person.bio)) || school.principalQuote || '';
     var nameEl = document.getElementById('principalName');
@@ -2328,16 +2364,22 @@
         if (typeof withImgFallback === 'function') withImgFallback(im, photo);
         else im.src = photo;
         photoEl.appendChild(im);
+        photoEl.classList.add('has-photo');
       } else {
+        photoEl.classList.remove('has-photo');
         var ini = String(name).split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
-        photoEl.appendChild(el('span', { class: 'principal-initials' }, [ini]));
+        photoEl.appendChild(el('span', { class: 'principal-initials' }, [ini || 'KS']));
       }
     }
     if (quoteEl) {
-      if (hasText(quote)) {
+      if (quote && String(quote).trim()) {
         quoteEl.textContent = '"' + String(quote).replace(/^["“]|["”]$/g, '') + '"';
         quoteEl.hidden = false;
-      } else quoteEl.hidden = true;
+        quoteEl.removeAttribute('hidden');
+      } else {
+        quoteEl.hidden = true;
+        quoteEl.setAttribute('hidden', '');
+      }
     }
   }
 
@@ -2374,6 +2416,11 @@
         ppdb.requirements.forEach((r) => ul.appendChild(el('li', {}, [r])));
       }
     }
+
+    try { fillProfilIdentity(school); } catch (e) { console.warn('identity', e); }
+    try {
+      fillPrincipalCard(school, (window.__sditLiveSite && window.__sditLiveSite.leadership) || []);
+    } catch (e) { console.warn('principal', e); }
 
     document.title = `${school.name} — ${school.tagline}`;
   }
@@ -3132,7 +3179,8 @@
     ],
     stats: [
       { key: 'value', label: 'Nilai', type: 'text' },
-      { key: 'label', label: 'Label', type: 'text' }
+      { key: 'label', label: 'Label', type: 'text' },
+      { key: 'icon', label: 'Ikon emoji (opsional)', type: 'text' }
     ]
   };
 

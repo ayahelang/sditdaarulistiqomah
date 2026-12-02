@@ -300,6 +300,8 @@
     set('fEmail', s.email || '');
     set('fWa', s.whatsapp || '');
     set('fPrincipal', s.principal || '');
+    set('fPrincipalPhoto', s.principalPhoto || '');
+    set('fPrincipalQuote', s.principalQuote || '');
     set('fYayasan', s.yayasan || '');
     set('fHours', s.jamOperasional || '');
     set('fSekolahKita', s.sekolahKitaUrl || '');
@@ -350,6 +352,8 @@
     data.school.email = g('fEmail');
     data.school.whatsapp = g('fWa');
     data.school.principal = g('fPrincipal');
+    data.school.principalPhoto = g('fPrincipalPhoto');
+    data.school.principalQuote = g('fPrincipalQuote');
     data.school.yayasan = g('fYayasan');
     data.school.jamOperasional = g('fHours');
     data.school.sekolahKitaUrl = g('fSekolahKita');
@@ -530,7 +534,8 @@
     ],
     stats: [
       { key: 'value', label: 'Nilai (angka/teks)', type: 'text' },
-      { key: 'label', label: 'Label', type: 'text' }
+      { key: 'label', label: 'Label', type: 'text' },
+      { key: 'icon', label: 'Ikon emoji (opsional)', type: 'text' }
     ]
   };
 
@@ -1659,6 +1664,24 @@
     }
 
     
+  
+  function paintStatsList(data) {
+    const box = $('statsList');
+    if (!box) return;
+    box.innerHTML = '';
+    (data.stats || []).forEach(function (s, i) {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = '<div><strong>' + (s.value || '') + '</strong> — ' + (s.label || '') +
+        (s.icon ? (' <span class="hint">' + s.icon + '</span>') : '') + '</div>';
+      row.appendChild(rowActions('stats', i));
+      box.appendChild(row);
+    });
+    if (!(data.stats || []).length) {
+      box.innerHTML = '<div class="hint">Belum ada statistik.</div>';
+    }
+  }
+
   function paintNoticeBoardList(data) {
     const box = $('noticeBoardList');
     if (!box) return;
@@ -2030,6 +2053,7 @@
   _bindAdd('btnAddFee', 'fees.items');
   $('btnAddCarousel').onclick = () => openEditor('carousel', -1);
   $('btnAddArticle').onclick = () => openEditor('articles', -1);
+  const _btnStat = $('btnAddStat'); if (_btnStat) _btnStat.onclick = () => openEditor('stats', -1);
   const _btnNb = $('btnAddNoticeBoard'); if (_btnNb) _btnNb.onclick = () => openEditor('noticeBoard', -1);
   $('btnAddGallery').onclick = () => openEditor('gallery', -1);
   const bv = $('btnAddVideo'); if (bv) bv.onclick = () => openEditor('videos', -1);
