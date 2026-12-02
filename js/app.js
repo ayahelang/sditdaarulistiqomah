@@ -1788,38 +1788,100 @@
   function renderVisionMission(vm) {
     vm = vm || {};
     const vision = (vm.vision || '').trim();
-    const mission = Array.isArray(vm.mission) ? vm.mission.filter((m) => hasText(m)) : [];
+    const mission = Array.isArray(vm.mission) ? vm.mission.filter(function (x) { return hasText(x); }) : [];
+    const goals = Array.isArray(vm.goals) ? vm.goals.filter(function (g) {
+      if (typeof g === 'string') return hasText(g);
+      return g && (hasText(g.title) || hasText(g.text) || hasText(g.body));
+    }) : [];
     const motto = (vm.motto || '').trim();
-    const show = !!(vision || mission.length || motto);
-    setSectionVisible('visi', show);
-    if (!show) return false;
-
-    const vCard = document.getElementById('visionCard');
-    const mCard = document.getElementById('missionCard');
-    const vText = document.getElementById('visionText');
-    const mList = document.getElementById('missionList');
+    const wrap = document.getElementById('vmTabsWrap');
+    const panelV = document.getElementById('vmPanelVision');
+    const panelM = document.getElementById('vmPanelMission');
+    const panelG = document.getElementById('vmPanelGoals');
+    const tabGoals = document.getElementById('vmTabGoals');
     const mottoEl = document.getElementById('mottoText');
 
-    if (vCard && vText) {
-      if (vision) {
-        vText.textContent = vision;
-        vCard.hidden = false;
-      } else vCard.hidden = true;
-    }
-    if (mCard && mList) {
-      if (mission.length) {
-        mList.innerHTML = '';
-        mission.forEach((m) => mList.appendChild(el('li', {}, [m])));
-        mCard.hidden = false;
-      } else mCard.hidden = true;
-    }
     if (mottoEl) {
       if (motto) {
-        mottoEl.textContent = '“' + motto + '”';
+        mottoEl.textContent = motto;
         mottoEl.hidden = false;
-      } else mottoEl.hidden = true;
+      } else {
+        mottoEl.hidden = true;
+      }
     }
-    return true;
+
+    if (!wrap || !panelV || !panelM) {
+      return !!(vision || mission.length || motto);
+    }
+
+    // Visi panel
+    panelV.innerHTML = '';
+    if (vision) {
+      panelV.appendChild(el('div', { class: 'vm-vision-quote' }, [
+        el('p', {}, ['"' + vision + '"'])
+      ]));
+    }
+
+    // Misi panel — numbered list
+    panelM.innerHTML = '';
+    if (mission.length) {
+      const list = el('ol', { class: 'vm-mission-list' }, []);
+      mission.forEach(function (item, i) {
+        var text = String(item).replace(/^[•\-\d.\s]+/, '').trim();
+        list.appendChild(el('li', {}, [
+          el('span', { class: 'vm-num' }, [String(i + 1)]),
+          el('span', { class: 'vm-mission-text' }, [text])
+        ]));
+      });
+      panelM.appendChild(list);
+    }
+
+    // Goals panel — grid cards
+    if (panelG && tabGoals) {
+      panelG.innerHTML = '';
+      if (goals.length) {
+        tabGoals.hidden = false;
+        const grid = el('div', { class: 'vm-goals-grid' }, []);
+        goals.forEach(function (g) {
+          var title = typeof g === 'string' ? g : (g.title || g.name || '');
+          var desc = typeof g === 'string' ? '' : (g.text || g.body || g.desc || '');
+          if (typeof g === 'string') {
+            // "Title — desc" or just title
+            var parts = g.split(/\s+[—–-]\s+/);
+            if (parts.length > 1) { title = parts[0]; desc = parts.slice(1).join(' — '); }
+          }
+          grid.appendChild(el('div', { class: 'vm-goal-card' }, [
+            el('div', { class: 'vm-goal-title' }, ['✓  ' + title]),
+            desc ? el('p', { class: 'vm-goal-desc' }, [desc]) : null
+          ].filter(Boolean)));
+        });
+        panelG.appendChild(grid);
+      } else {
+        tabGoals.hidden = true;
+      }
+    }
+
+    const hasAny = !!(vision || mission.length || goals.length);
+    wrap.hidden = !hasAny;
+    if (hasAny) {
+      // tab switching once
+      if (!wrap.getAttribute('data-tabs-bound')) {
+        wrap.setAttribute('data-tabs-bound', '1');
+        wrap.querySelectorAll('.vm-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.getAttribute('data-vm');
+            wrap.querySelectorAll('.vm-tab').forEach(function (b) {
+              b.classList.toggle('is-active', b === btn);
+              b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+            });
+            if (panelV) { panelV.hidden = key !== 'vision'; panelV.classList.toggle('is-active', key === 'vision'); }
+            if (panelM) { panelM.hidden = key !== 'mission'; panelM.classList.toggle('is-active', key === 'mission'); }
+            if (panelG) { panelG.hidden = key !== 'goals'; panelG.classList.toggle('is-active', key === 'goals'); }
+          });
+        });
+      }
+    }
+    return hasAny;
   }
 
   function renderLeadership(list) {
@@ -2107,7 +2169,7 @@
     const box = document.getElementById('noticeBoardList');
     if (!sec || !box) return false;
     const items = (list || []).filter(function (n) {
-      return n && n.active !== false && (n.title || n.body);
+      return n && n.active !== false && String(n.active).toLowerCase() !== 'false' && (n.title || n.body);
     }).slice().sort(function (a, b) {
       return (Number(a.order) || 0) - (Number(b.order) || 0);
     });
@@ -2115,6 +2177,10 @@
     if (!items.length) {
       sec.hidden = true;
       sec.setAttribute('hidden', '');
+      try {
+        var lay = document.querySelector('.berita-layout');
+        if (lay) lay.classList.add('no-notice');
+      } catch (_) {}
       return false;
     }
     items.forEach(function (n) {
@@ -2147,6 +2213,8 @@
     return true;
   }
 
+
+
   function renderAllOptional(data) {
     data = data || {};
     console.info('[SDIT] Optional sections:', {
@@ -2158,7 +2226,7 @@
     });
     const flags = {
       visionMission: renderVisionMission(data.visionMission),
-      leadership: renderLeadership(data.leadership),
+      leadership: (function () { var ok = renderLeadership(data.leadership); try { fillPrincipalCard(data.school, data.leadership); } catch (_) {} return ok; })(),
       facilities: renderFacilities(data.facilities),
       teachers: renderTeachers(data.teachers),
       achievements: renderAchievements(data.achievements),
@@ -2172,6 +2240,78 @@
     renderComplaint(data.complaint, data.school);
     renderPpdbExtras(data.ppdb, data.faq);
     updateShowIfNav(flags);
+  }
+
+
+  function fillProfilIdentity(school, ppdb) {
+    const list = document.getElementById('identityList');
+    if (!list || !school) return;
+    const rows = [
+      ['Nama Sekolah', school.fullName || school.name],
+      ['Status', school.accreditation ? ('Terkreditasi ' + school.accreditation) : (school.status || '')],
+      ['NPSN', school.npsn],
+      ['Yayasan / Naungan', school.yayasan || school.naungan],
+      ['Alamat', school.address],
+      ['Email', school.email],
+      ['WhatsApp', school.whatsapp],
+      ['Website', school.domain]
+    ];
+    list.innerHTML = '';
+    rows.forEach(function (pair) {
+      if (!hasText(pair[1])) return;
+      list.appendChild(el('div', { class: 'identity-row' }, [
+        el('dt', {}, [pair[0]]),
+        el('dd', {}, [String(pair[1])])
+      ]));
+    });
+  }
+
+  function fillPrincipalCard(school, leadership) {
+    const card = document.getElementById('principalCard');
+    if (!card) return;
+    school = school || {};
+    leadership = leadership || [];
+    var person = null;
+    if (leadership.length) {
+      person = leadership[0];
+    }
+    var name = (person && person.name) || school.principal || '';
+    if (!hasText(name)) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    var role = (person && (person.role || person.title)) || 'Kepala Sekolah';
+    var org = school.name || 'SDIT Daarul Istiqomah';
+    var photo = (person && (person.photo || person.image)) || school.principalPhoto || '';
+    var quote = (person && (person.quote || person.sambutan || person.bio)) || school.principalQuote || '';
+    const nameEl = document.getElementById('principalName');
+    const roleEl = document.getElementById('principalRole');
+    const orgEl = document.getElementById('principalOrg');
+    const photoEl = document.getElementById('principalPhoto');
+    const quoteEl = document.getElementById('principalQuote');
+    if (nameEl) nameEl.textContent = name;
+    if (roleEl) roleEl.textContent = role;
+    if (orgEl) orgEl.textContent = org;
+    if (photoEl) {
+      photoEl.innerHTML = '';
+      if (photo) {
+        const im = el('img', { alt: name });
+        if (typeof withImgFallback === 'function') withImgFallback(im, photo);
+        else im.src = photo;
+        photoEl.appendChild(im);
+      } else {
+        photoEl.appendChild(el('span', { class: 'principal-initials' }, [String(name).split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase()]));
+      }
+    }
+    if (quoteEl) {
+      if (hasText(quote)) {
+        quoteEl.textContent = '"' + String(quote).replace(/^["“]|["”]$/g, '') + '"';
+        quoteEl.hidden = false;
+      } else {
+        quoteEl.hidden = true;
+      }
+    }
   }
 
   function renderSchool(school, ppdb) {
@@ -2207,6 +2347,10 @@
         ppdb.requirements.forEach((r) => ul.appendChild(el('li', {}, [r])));
       }
     }
+
+    
+    fillProfilIdentity(school, ppdb);
+    fillPrincipalCard(school, window.__sditLiveSite && window.__sditLiveSite.leadership);
 
     document.title = `${school.name} — ${school.tagline}`;
   }

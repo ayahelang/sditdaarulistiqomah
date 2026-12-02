@@ -102,29 +102,52 @@
       <div class="stats" id="stats"></div>
     </div>
 
-    <section id="tentang">
-      <div class="container about-panel">
-        <div class="copy">
-          <div class="label" style="color:var(--primary);font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;">Profil Sekolah</div>
-          <h2 id="schoolFullName">Sekolah Dasar Islam Terpadu Daarul Istiqomah</h2>
-          <p id="schoolTagline">Membentuk Generasi Qurani, Cerdas, dan Berakhlak Mulia</p>
-          <p>
-            SDIT Daarul Istiqomah berkomitmen menghadirkan pendidikan dasar yang memadukan
-            ilmu pengetahuan, adab Islami, dan pembiasaan Qurani. Kami mendampingi tumbuh kembang
-            anak dalam lingkungan yang aman, hangat, dan inspiratif.
-          </p>
-          <p>
-            Terletak di Tajurhalang, Kabupaten Bogor, sekolah ini mengutamakan kolaborasi
-            antara guru, orang tua, dan komunitas untuk membentuk karakter peserta didik.
-          </p>
-          <a class="btn btn-primary" href="#program">Lihat Program Unggulan</a>
-        </div>
-        <div class="visual">
-          <div>
-            <strong>A</strong>
-            Akreditasi Sekolah
-            <p style="opacity:.85;margin-top:.5rem;font-size:.95rem;">NPSN 70045471 · Kurikulum Merdeka</p>
+    <section id="tentang" class="profil-section">
+      <div class="container profil-layout">
+        <aside class="profil-aside">
+          <div class="principal-card" id="principalCard" hidden>
+            <div class="principal-top">
+              <div class="principal-photo" id="principalPhoto"></div>
+              <div class="principal-meta">
+                <span class="principal-role" id="principalRole">Kepala Sekolah</span>
+                <strong class="principal-name" id="principalName"></strong>
+                <span class="principal-org" id="principalOrg"></span>
+              </div>
+            </div>
+            <blockquote class="principal-quote" id="principalQuote" hidden></blockquote>
           </div>
+          <div class="identity-card" id="identityCard">
+            <h3 class="identity-title">Identitas Resmi Sekolah</h3>
+            <dl class="identity-list" id="identityList"></dl>
+          </div>
+        </aside>
+        <div class="profil-main" id="visi">
+          <p class="eyebrow profil-eyebrow">Profil Lembaga</p>
+          <h2 class="profil-heading">Mengenal Lebih Dekat <span class="text-accent" id="schoolFullName">Sekolah Dasar Islam Terpadu Daarul Istiqomah</span></h2>
+          <p class="profil-tagline" id="schoolTagline">Membentuk Generasi Qurani, Cerdas, dan Berakhlak Mulia</p>
+          <div class="profil-about" id="profilAbout">
+            <p>
+              SDIT Daarul Istiqomah berkomitmen menghadirkan pendidikan dasar yang memadukan
+              ilmu pengetahuan, adab Islami, dan pembiasaan Qurani. Kami mendampingi tumbuh kembang
+              anak dalam lingkungan yang aman, hangat, dan inspiratif.
+            </p>
+            <p>
+              Terletak di Tajurhalang, Kabupaten Bogor, sekolah ini mengutamakan kolaborasi
+              antara guru, orang tua, dan komunitas untuk membentuk karakter peserta didik.
+            </p>
+          </div>
+          <div class="vm-tabs-wrap" id="vmTabsWrap" hidden>
+            <div class="vm-tabs" role="tablist">
+              <button type="button" class="vm-tab is-active" data-vm="vision" role="tab" aria-selected="true">Visi Sekolah</button>
+              <button type="button" class="vm-tab" data-vm="mission" role="tab" aria-selected="false">Misi Sekolah</button>
+              <button type="button" class="vm-tab" data-vm="goals" role="tab" aria-selected="false" id="vmTabGoals" hidden>Tujuan Pendidikan</button>
+            </div>
+            <div class="vm-panel is-active" id="vmPanelVision" role="tabpanel"></div>
+            <div class="vm-panel" id="vmPanelMission" role="tabpanel" hidden></div>
+            <div class="vm-panel" id="vmPanelGoals" role="tabpanel" hidden></div>
+          </div>
+          <p class="vm-motto" id="mottoText" hidden></p>
+          <a class="btn btn-primary" href="#program" style="margin-top:1rem">Lihat Program Unggulan</a>
         </div>
       </div>
     </section>
@@ -147,9 +170,23 @@
           <h2>Berita & Artikel</h2>
           <p>Kabar kegiatan, prestasi, dan informasi terbaru dari sekolah.</p>
         </div>
-        <div class="grid-3" id="articles"></div>
-        <div class="load-more-wrap" id="articlesMoreWrap" hidden>
-          <button type="button" class="btn btn-ghost load-more-btn" id="articlesMore">Muat lebih banyak</button>
+        <div class="berita-layout">
+          <div class="berita-main">
+            <div class="grid-3" id="articles"></div>
+            <div class="load-more-wrap" id="articlesMoreWrap" hidden>
+              <button type="button" class="btn btn-ghost load-more-btn" id="articlesMore">Muat lebih banyak</button>
+            </div>
+          </div>
+          <aside id="papan-pengumuman" class="notice-board-aside" hidden>
+            <div class="notice-board-title-row">
+              <span class="notice-board-icon" aria-hidden="true">📢</span>
+              <div>
+                <h3 class="notice-board-heading">Papan Pengumuman</h3>
+                <p class="notice-board-sub">Informasi akademik &amp; kesiswaan</p>
+              </div>
+            </div>
+            <div class="notice-board-list" id="noticeBoardList"></div>
+          </aside>
         </div>
       </div>
     </section>
@@ -194,26 +231,8 @@
     </section>
 
 
-    <!-- Visi & Misi: disembunyikan jika kosong -->
-    <section id="visi" class="sec-optional" hidden>
-      <div class="container">
-        <div class="section-head">
-          <div class="label">Landasan</div>
-          <h2>Visi &amp; Misi</h2>
-        </div>
-        <div class="vm-grid">
-          <article class="card vm-card" id="visionCard" hidden>
-            <h3>Visi</h3>
-            <p id="visionText"></p>
-          </article>
-          <article class="card vm-card" id="missionCard" hidden>
-            <h3>Misi</h3>
-            <ul id="missionList"></ul>
-          </article>
-        </div>
-        <p class="vm-motto" id="mottoText" hidden></p>
-      </div>
-    </section>
+
+
 
     <!-- Pimpinan -->
     <section id="pimpinan" class="sec-optional" style="background:#fff;" hidden>
@@ -644,22 +663,7 @@
       </div>
     </section>
 
-    
-    <section id="papan-pengumuman" class="notice-board-section" hidden>
-      <div class="section-head">
-        <div class="notice-board-title-row">
-          <span class="notice-board-icon" aria-hidden="true">📢</span>
-          <div>
-            <p class="eyebrow">Informasi</p>
-            <h2>Papan Pengumuman</h2>
-            <p class="section-desc">Informasi akademik &amp; kesiswaan</p>
-          </div>
-        </div>
-      </div>
-      <div class="notice-board-list" id="noticeBoardList"></div>
-    </section>
-
-    <section id="kontak" style="background:#fff;">
+<section id="kontak" style="background:#fff;">
       <div class="container">
         <div class="section-head">
           <div class="label">Hubungi Kami</div>
