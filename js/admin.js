@@ -227,6 +227,7 @@
     data = j.data;
     if (!data.media) data.media = [];
     if (!Array.isArray(data.galleryGroups)) data.galleryGroups = [];
+    if (!Array.isArray(data.noticeBoard)) data.noticeBoard = [];
     if (!Array.isArray(data.videoGroups)) data.videoGroups = [];
     if (!data.announcements) data.announcements = [];
     ensureSiteArrays(data);
@@ -404,8 +405,18 @@
       { key: 'title', label: 'Judul', type: 'text' },
       { key: 'category', label: 'Kategori', type: 'text' },
       { key: 'date', label: 'Tanggal', type: 'text' },
-      { key: 'excerpt', label: 'Ringkasan', type: 'textarea' },
+      { key: 'excerpt', label: 'Ringkasan (tampil di card)', type: 'textarea' },
+      { key: 'body', label: 'Isi lengkap (untuk popup Baca selengkapnya)', type: 'textarea' },
       { key: 'image', label: 'URL / path gambar', type: 'text' }
+    ],
+    noticeBoard: [
+      { key: 'title', label: 'Judul pengumuman', type: 'text' },
+      { key: 'body', label: 'Isi pengumuman', type: 'textarea' },
+      { key: 'dateLabel', label: 'Label tanggal/kategori kecil (contoh: PPDB 2026/2027)', type: 'text' },
+      { key: 'badge', label: 'Badge (Aktif / Penting / Agenda)', type: 'text' },
+      { key: 'accent', label: 'Warna garis (green/blue/yellow/navy)', type: 'text' },
+      { key: 'order', label: 'Urutan (angka kecil di atas)', type: 'text' },
+      { key: 'active', label: 'Aktif (true/false)', type: 'text' }
     ],
     gallery: [
       { key: 'title', label: 'Judul', type: 'text' },
@@ -541,7 +552,7 @@
       galleryGroups: 'Foto Groups',
       videos: 'Video',
       gallery: 'Foto',
-      articles: 'Artikel',
+      articles: 'Artikel', noticeBoard: 'Papan Pengumuman',
       carousel: 'Carousel',
       programs: 'Program',
       activities: 'Kegiatan',
@@ -1610,6 +1621,7 @@
       });
     }
 
+    try { paintNoticeBoardList(data); } catch(_){}
     const cBox = $('carouselList');
     if (cBox) {
       cBox.innerHTML = '';
@@ -1630,7 +1642,25 @@
       });
     }
 
-    const aBox = $('articleList');
+    
+  function paintNoticeBoardList(data) {
+    const box = $('noticeBoardList');
+    if (!box) return;
+    box.innerHTML = '';
+    (data.noticeBoard || []).forEach(function (n, i) {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.innerHTML = '<div><strong>' + (n.title || '(tanpa judul)') + '</strong><div class="hint">' +
+        (n.badge || '') + ' · ' + (n.dateLabel || n.date || '') + '</div></div>';
+      row.appendChild(rowActions('noticeBoard', i));
+      box.appendChild(row);
+    });
+    if (!(data.noticeBoard || []).length) {
+      box.innerHTML = '<div class="hint">Belum ada item papan pengumuman.</div>';
+    }
+  }
+
+  const aBox = $('articleList');
     if (aBox) {
       aBox.innerHTML = '';
       (data.articles || []).forEach((a, i) => {
@@ -1984,6 +2014,7 @@
   _bindAdd('btnAddFee', 'fees.items');
   $('btnAddCarousel').onclick = () => openEditor('carousel', -1);
   $('btnAddArticle').onclick = () => openEditor('articles', -1);
+  const _btnNb = $('btnAddNoticeBoard'); if (_btnNb) _btnNb.onclick = () => openEditor('noticeBoard', -1);
   $('btnAddGallery').onclick = () => openEditor('gallery', -1);
   const bv = $('btnAddVideo'); if (bv) bv.onclick = () => openEditor('videos', -1);
 

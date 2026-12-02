@@ -2131,3 +2131,166 @@ body.video-modal-open {
     box-shadow: 0 4px 14px rgba(0,0,0,.4) !important;
   }
 }
+
+
+/* —— Modal baca berita (popup) —— */
+.article-modal {
+  position: fixed; inset: 0; z-index: 220;
+  background: rgba(8, 76, 55, 0.55);
+  backdrop-filter: blur(6px);
+  display: none;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.article-modal.open { display: grid; }
+.article-modal-card {
+  background: #fff;
+  border-radius: 20px;
+  width: min(560px, 100%);
+  max-height: min(92vh, 900px);
+  overflow: auto;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(8, 76, 55, 0.28);
+  border: 1px solid rgba(11, 110, 79, 0.12);
+}
+.article-modal-close {
+  position: absolute;
+  top: 12px; right: 12px;
+  z-index: 2;
+  width: 36px; height: 36px;
+  border: none; border-radius: 50%;
+  background: rgba(0,0,0,.45);
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.article-modal-close:hover { background: rgba(0,0,0,.65); }
+.article-modal-media {
+  position: relative;
+  background: #e8f0ec;
+}
+.article-modal-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  border-radius: 20px 20px 0 0;
+}
+.article-modal-badge {
+  position: absolute;
+  left: 14px; bottom: 14px;
+  background: var(--primary-dark, #084C37);
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  padding: .35rem .75rem;
+  border-radius: 999px;
+}
+.article-modal-body {
+  padding: 1.15rem 1.25rem 1.5rem;
+}
+.article-modal-date {
+  color: var(--muted, #5B6575);
+  font-size: .88rem;
+  margin-bottom: .5rem;
+}
+.article-modal-body h2 {
+  color: var(--ink, #12231c);
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin: 0 0 .75rem;
+}
+.article-modal-body p {
+  color: var(--muted, #5B6575);
+  font-size: .95rem;
+  line-height: 1.6;
+  margin: 0 0 .85rem;
+}
+@media (max-width: 640px) {
+  .article-modal { padding: .65rem; align-items: end; }
+  .article-modal-card {
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 18px 18px 12px 12px;
+  }
+  .article-modal-media img { border-radius: 18px 18px 0 0; }
+}
+
+/* —— Papan Pengumuman —— */
+.notice-board-section {
+  padding: 2rem 0 2.5rem;
+}
+.notice-board-title-row {
+  display: flex;
+  gap: .85rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+.notice-board-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: #f5c518;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(201, 162, 39, 0.35);
+}
+.notice-board-list {
+  display: grid;
+  gap: 1rem;
+  max-width: 720px;
+}
+.notice-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem 1.2rem 1.15rem;
+  box-shadow: 0 8px 24px rgba(8, 76, 55, 0.07);
+  border: 1px solid rgba(11, 110, 79, 0.08);
+  border-left-width: 4px;
+  border-left-style: solid;
+}
+.notice-accent-green { border-left-color: #0B6E4F; }
+.notice-accent-blue { border-left-color: #2563eb; }
+.notice-accent-yellow { border-left-color: #C9A227; }
+.notice-accent-gold { border-left-color: #C9A227; }
+.notice-accent-navy { border-left-color: #1e3a5f; }
+.notice-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .45rem;
+}
+.notice-date {
+  font-size: .82rem;
+  color: var(--muted, #5B6575);
+  font-weight: 600;
+}
+.notice-badge {
+  font-size: .72rem;
+  font-weight: 700;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  background: #eef5f1;
+  color: #084C37;
+  white-space: nowrap;
+}
+.notice-accent-blue .notice-badge { background: #eff6ff; color: #1d4ed8; }
+.notice-accent-yellow .notice-badge,
+.notice-accent-gold .notice-badge { background: #fff8e6; color: #92400e; }
+.notice-accent-navy .notice-badge { background: #eef2ff; color: #1e3a5f; }
+.notice-title {
+  margin: 0 0 .4rem;
+  font-size: 1.05rem;
+  color: var(--ink, #12231c);
+  line-height: 1.35;
+}
+.notice-body {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--muted, #5B6575);
+  line-height: 1.55;
+}

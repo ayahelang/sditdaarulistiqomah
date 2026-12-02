@@ -74,6 +74,9 @@
         const r = await fetch(c.sheetsApiUrl + '?action=getSite', { cache: 'no-store' });
         const j = await r.json();
         if (j.ok && j.data) {
+          if (!Array.isArray(j.data.noticeBoard)) j.data.noticeBoard = [];
+          if (!Array.isArray(j.data.galleryGroups)) j.data.galleryGroups = [];
+          if (!Array.isArray(j.data.videoGroups)) j.data.videoGroups = [];
           try {
             localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: j.data }));
           } catch (_) {}
@@ -93,6 +96,7 @@
     if (!data.media) data.media = [];
     if (!Array.isArray(data.galleryGroups)) data.galleryGroups = [];
     if (!Array.isArray(data.videoGroups)) data.videoGroups = [];
+    if (!Array.isArray(data.noticeBoard)) data.noticeBoard = [];
     console.info('[SDIT] Data dari data/site.json (fallback)');
     return data;
   }
@@ -600,6 +604,74 @@
     });
   }
 
+
+  function closeArticleModal() {
+    const m = document.getElementById('articleModal');
+    if (m) m.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function openArticleModal(a) {
+    if (!a) return;
+    let m = document.getElementById('articleModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'articleModal';
+      m.className = 'article-modal';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.innerHTML =
+        '<div class="article-modal-card">' +
+          '<button type="button" class="article-modal-close" aria-label="Tutup">×</button>' +
+          '<div class="article-modal-media"></div>' +
+          '<div class="article-modal-body"></div>' +
+        '</div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        if (e.target === m || e.target.classList.contains('article-modal-close')) closeArticleModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && m.classList.contains('open')) closeArticleModal();
+      });
+    }
+    const media = m.querySelector('.article-modal-media');
+    const body = m.querySelector('.article-modal-body');
+    media.innerHTML = '';
+    body.innerHTML = '';
+    if (a.image) {
+      const im = document.createElement('img');
+      im.alt = a.title || '';
+      if (typeof withImgFallback === 'function') withImgFallback(im, a.image);
+      else im.src = a.image;
+      media.appendChild(im);
+      if (a.category) {
+        const badge = document.createElement('span');
+        badge.className = 'article-modal-badge';
+        badge.textContent = a.category;
+        media.appendChild(badge);
+      }
+    }
+    if (a.date) {
+      const d = document.createElement('div');
+      d.className = 'article-modal-date';
+      d.textContent = a.date;
+      body.appendChild(d);
+    }
+    const h = document.createElement('h2');
+    h.textContent = a.title || 'Berita';
+    body.appendChild(h);
+    const full = (a.body || a.content || a.excerpt || '').trim();
+    full.split(/\n+/).forEach(function (para) {
+      para = para.trim();
+      if (!para) return;
+      const p = document.createElement('p');
+      p.textContent = para;
+      body.appendChild(p);
+    });
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
   function renderArticles(articles) {
     const box = document.getElementById('articles');
     if (!box) return;
@@ -616,17 +688,19 @@
           el('h3', {}, [a.title || '']),
           p
         ];
-        if (long) {
+        // Tampilkan "Baca selengkapnya" jika ringkasan panjang ATAU ada isi lengkap (body)
+        const fullBody = (a.body || a.content || '').trim();
+        const needMore = long || fullBody.length > 0;
+        if (needMore) {
           const btn = el('button', {
             type: 'button',
             class: 'article-readmore',
             onclick: function (ev) {
               ev.preventDefault();
               ev.stopPropagation();
-              const open = p.classList.toggle('is-expanded');
-              btn.textContent = open ? 'Sembunyikan' : 'Baca selengkapnya';
+              openArticleModal(a);
             }
-          }, ['Baca selengkapnya']);
+          }, ['Baca selengkapnya →']);
           bodyKids.push(btn);
         }
         const art = el('article', { class: 'card article-card', 'data-admin-edit': 'articles:' + idx }, [
@@ -2027,6 +2101,52 @@
     }
   }
 
+
+  function renderNoticeBoard(list) {
+    const sec = document.getElementById('papan-pengumuman');
+    const box = document.getElementById('noticeBoardList');
+    if (!sec || !box) return false;
+    const items = (list || []).filter(function (n) {
+      return n && n.active !== false && (n.title || n.body);
+    }).slice().sort(function (a, b) {
+      return (Number(a.order) || 0) - (Number(b.order) || 0);
+    });
+    box.innerHTML = '';
+    if (!items.length) {
+      sec.hidden = true;
+      sec.setAttribute('hidden', '');
+      return false;
+    }
+    items.forEach(function (n) {
+      var accent = (n.accent || n.color || 'green').toLowerCase();
+      if (['blue', 'yellow', 'navy', 'green', 'gold'].indexOf(accent) < 0) accent = 'green';
+      const card = el('article', {
+        class: 'notice-card notice-accent-' + accent,
+        'data-admin-edit': 'noticeBoard'
+      }, []);
+      const head = el('div', { class: 'notice-card-head' }, []);
+      const left = el('div', { class: 'notice-card-meta' }, []);
+      if (n.dateLabel || n.date) {
+        left.appendChild(el('span', { class: 'notice-date' }, ['📅 ' + (n.dateLabel || n.date)]));
+      } else if (n.category) {
+        left.appendChild(el('span', { class: 'notice-date' }, ['📁 ' + n.category]));
+      }
+      head.appendChild(left);
+      if (n.badge) {
+        head.appendChild(el('span', { class: 'notice-badge' }, [n.badge]));
+      }
+      card.appendChild(head);
+      card.appendChild(el('h3', { class: 'notice-title' }, [n.title || 'Pengumuman']));
+      if (n.body) {
+        card.appendChild(el('p', { class: 'notice-body' }, [n.body]));
+      }
+      box.appendChild(card);
+    });
+    sec.hidden = false;
+    sec.removeAttribute('hidden');
+    return true;
+  }
+
   function renderAllOptional(data) {
     data = data || {};
     console.info('[SDIT] Optional sections:', {
@@ -2043,7 +2163,8 @@
       teachers: renderTeachers(data.teachers),
       achievements: renderAchievements(data.achievements),
       calendar: renderCalendar(data.calendar),
-      fees: renderFees(data.fees)
+      fees: renderFees(data.fees),
+      noticeBoard: renderNoticeBoard(data.noticeBoard)
     };
     // leadership not in nav - optional
     flags.visionMission = flags.visionMission;
