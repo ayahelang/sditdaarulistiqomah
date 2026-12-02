@@ -141,13 +141,13 @@
               <button type="button" class="vm-tab is-active" data-vm="vision" role="tab" aria-selected="true">Visi Sekolah</button>
               <button type="button" class="vm-tab" data-vm="mission" role="tab" aria-selected="false">Misi Sekolah</button>
               <button type="button" class="vm-tab" data-vm="goals" role="tab" aria-selected="false" id="vmTabGoals" hidden>Tujuan Pendidikan</button>
+              <button type="button" class="vm-tab" data-vm="motto" role="tab" aria-selected="false" id="vmTabMotto" hidden>Motto Sekolah</button>
             </div>
             <div class="vm-panel is-active" id="vmPanelVision" role="tabpanel"></div>
             <div class="vm-panel" id="vmPanelMission" role="tabpanel" hidden></div>
             <div class="vm-panel" id="vmPanelGoals" role="tabpanel" hidden></div>
+            <div class="vm-panel" id="vmPanelMotto" role="tabpanel" hidden></div>
           </div>
-          <p class="vm-motto" id="mottoText" hidden></p>
-          <a class="btn btn-primary" href="#program" style="margin-top:1rem">Lihat Program Unggulan</a>
         </div>
       </div>
     </section>
@@ -170,7 +170,14 @@
           <h2>Berita & Artikel</h2>
           <p>Kabar kegiatan, prestasi, dan informasi terbaru dari sekolah.</p>
         </div>
-        <div class="berita-layout">
+        <div class="media-toolbar" id="articlesToolbar">
+          <input type="search" id="articlesSearch" class="media-toolbar-search" placeholder="Cari berita…" aria-label="Cari berita">
+          <select id="articlesSort" class="media-toolbar-sort" aria-label="Urutkan berita">
+            <option value="newest" selected>Terbaru</option>
+            <option value="oldest">Terlama</option>
+          </select>
+        </div>
+        <div class="berita-layout no-notice">
           <div class="berita-main">
             <div class="grid-3" id="articles"></div>
             <div class="load-more-wrap" id="articlesMoreWrap" hidden>
@@ -229,9 +236,6 @@
         <div class="activity-list" id="activities"></div>
       </div>
     </section>
-
-
-
 
 
     <!-- Pimpinan -->
@@ -663,7 +667,8 @@
       </div>
     </section>
 
-<section id="kontak" style="background:#fff;">
+
+    <section id="kontak" style="background:#fff;">
       <div class="container">
         <div class="section-head">
           <div class="label">Hubungi Kami</div>

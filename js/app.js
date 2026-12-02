@@ -675,24 +675,34 @@
   function renderArticles(articles) {
     const box = document.getElementById('articles');
     if (!box) return;
-    _lists.articles = articles || [];
-    initShown('articles', _lists.articles.length);
-    const paint = () => {
+    const all = (articles || []).slice();
+    let filtered = all.slice();
+
+    function parseArtDate(a) {
+      var s = (a && (a.date || a.createdAt || a.publishedAt)) || '';
+      var ts = Date.parse(s);
+      if (!isNaN(ts)) return ts;
+      var m = String(s).match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      if (m) return Date.parse(m[1] + '-' + m[2] + '-' + m[3]);
+      m = String(s).match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+      if (m) return Date.parse(m[3] + '-' + m[2] + '-' + m[1]);
+      return 0;
+    }
+
+    function paint() {
       box.innerHTML = '';
-      _lists.articles.slice(0, shown.articles).forEach((a, idx) => {
+      _lists.articles.slice(0, shown.articles).forEach(function (a, idx) {
         const excerpt = (a.excerpt || '').trim();
         const long = excerpt.length > 110;
         const p = el('p', { class: 'article-excerpt' }, [excerpt]);
         const bodyKids = [
-          el('div', { class: 'meta' }, [`${a.category || 'Berita'} · ${a.date || ''}`]),
+          el('div', { class: 'meta' }, [(a.category || 'Berita') + ' · ' + (a.date || '')]),
           el('h3', {}, [a.title || '']),
           p
         ];
-        // Tampilkan "Baca selengkapnya" jika ringkasan panjang ATAU ada isi lengkap (body)
         const fullBody = (a.body || a.content || '').trim();
-        const needMore = long || fullBody.length > 0;
-        if (needMore) {
-          const btn = el('button', {
+        if (long || fullBody.length > 0) {
+          bodyKids.push(el('button', {
             type: 'button',
             class: 'article-readmore',
             onclick: function (ev) {
@@ -700,20 +710,51 @@
               ev.stopPropagation();
               openArticleModal(a);
             }
-          }, ['Baca selengkapnya →']);
-          bodyKids.push(btn);
+          }, ['Baca selengkapnya →']));
         }
         const art = el('article', { class: 'card article-card', 'data-admin-edit': 'articles:' + idx }, [
-          el('img', { src: a.image, alt: a.title || '', loading: 'lazy' }),
+          a.image ? el('img', { alt: a.title || '', loading: 'lazy' }) : el('div', { class: 'gallery-placeholder' }, ['Berita']),
           el('div', { class: 'article-body' }, bodyKids)
         ]);
+        const img = art.querySelector('img');
+        if (img && a.image) {
+          if (typeof withImgFallback === 'function') withImgFallback(img, a.image);
+          else img.src = a.image;
+        }
         box.appendChild(art);
-        attachEngagement(art, 'articles', a.id || stableEngageKey('article', a.title || idx));
+        if (typeof attachEngagement === 'function') {
+          attachEngagement(art, 'articles', a.id || (typeof stableEngageKey === 'function' ? stableEngageKey('article', a.title || idx) : ('articles-' + idx)));
+        }
       });
       updateMoreBtn('articlesMoreWrap', 'articles');
-    };
+    }
+
+    function applyFilter() {
+      var qEl = document.getElementById('articlesSearch');
+      var sEl = document.getElementById('articlesSort');
+      var q = ((qEl && qEl.value) || '').trim().toLowerCase();
+      var sort = (sEl && sEl.value) || 'newest';
+      filtered = all.filter(function (a) {
+        if (!q) return true;
+        var hay = [a.title, a.excerpt, a.body, a.category, a.date].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+      filtered.sort(function (a, b) {
+        var da = parseArtDate(a), db = parseArtDate(b);
+        if (da !== db) return sort === 'oldest' ? da - db : db - da;
+        return 0;
+      });
+      _lists.articles = filtered;
+      initShown('articles', filtered.length);
+      paint();
+    }
+
     bindLoadMore('articlesMore', 'articlesMoreWrap', 'articles', paint);
-    paint();
+    var qEl = document.getElementById('articlesSearch');
+    var sEl = document.getElementById('articlesSort');
+    if (qEl && !qEl._boundArt) { qEl._boundArt = true; qEl.addEventListener('input', applyFilter); }
+    if (sEl && !sEl._boundArt) { sEl._boundArt = true; sEl.addEventListener('change', applyFilter); }
+    applyFilter();
   }
 
   function titleFromFilename(name) {
@@ -1798,31 +1839,18 @@
     const panelV = document.getElementById('vmPanelVision');
     const panelM = document.getElementById('vmPanelMission');
     const panelG = document.getElementById('vmPanelGoals');
+    const panelMo = document.getElementById('vmPanelMotto');
     const tabGoals = document.getElementById('vmTabGoals');
-    const mottoEl = document.getElementById('mottoText');
-
-    if (mottoEl) {
-      if (motto) {
-        mottoEl.textContent = motto;
-        mottoEl.hidden = false;
-      } else {
-        mottoEl.hidden = true;
-      }
-    }
+    const tabMotto = document.getElementById('vmTabMotto');
 
     if (!wrap || !panelV || !panelM) {
-      return !!(vision || mission.length || motto);
+      return !!(vision || mission.length || motto || goals.length);
     }
 
-    // Visi panel
     panelV.innerHTML = '';
     if (vision) {
-      panelV.appendChild(el('div', { class: 'vm-vision-quote' }, [
-        el('p', {}, ['"' + vision + '"'])
-      ]));
+      panelV.appendChild(el('div', { class: 'vm-vision-quote' }, [el('p', {}, ['"' + vision + '"'])]));
     }
-
-    // Misi panel — numbered list
     panelM.innerHTML = '';
     if (mission.length) {
       const list = el('ol', { class: 'vm-mission-list' }, []);
@@ -1835,8 +1863,6 @@
       });
       panelM.appendChild(list);
     }
-
-    // Goals panel — grid cards
     if (panelG && tabGoals) {
       panelG.innerHTML = '';
       if (goals.length) {
@@ -1846,7 +1872,6 @@
           var title = typeof g === 'string' ? g : (g.title || g.name || '');
           var desc = typeof g === 'string' ? '' : (g.text || g.body || g.desc || '');
           if (typeof g === 'string') {
-            // "Title — desc" or just title
             var parts = g.split(/\s+[—–-]\s+/);
             if (parts.length > 1) { title = parts[0]; desc = parts.slice(1).join(' — '); }
           }
@@ -1856,30 +1881,38 @@
           ].filter(Boolean)));
         });
         panelG.appendChild(grid);
-      } else {
-        tabGoals.hidden = true;
-      }
+      } else tabGoals.hidden = true;
+    }
+    if (panelMo && tabMotto) {
+      panelMo.innerHTML = '';
+      if (motto) {
+        tabMotto.hidden = false;
+        panelMo.appendChild(el('div', { class: 'vm-vision-quote' }, [el('p', {}, ['"' + motto + '"'])]));
+      } else tabMotto.hidden = true;
     }
 
-    const hasAny = !!(vision || mission.length || goals.length);
+    const hasAny = !!(vision || mission.length || goals.length || motto);
     wrap.hidden = !hasAny;
-    if (hasAny) {
-      // tab switching once
-      if (!wrap.getAttribute('data-tabs-bound')) {
-        wrap.setAttribute('data-tabs-bound', '1');
-        wrap.querySelectorAll('.vm-tab').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var key = btn.getAttribute('data-vm');
-            wrap.querySelectorAll('.vm-tab').forEach(function (b) {
-              b.classList.toggle('is-active', b === btn);
-              b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-            });
-            if (panelV) { panelV.hidden = key !== 'vision'; panelV.classList.toggle('is-active', key === 'vision'); }
-            if (panelM) { panelM.hidden = key !== 'mission'; panelM.classList.toggle('is-active', key === 'mission'); }
-            if (panelG) { panelG.hidden = key !== 'goals'; panelG.classList.toggle('is-active', key === 'goals'); }
+    if (hasAny && !wrap.getAttribute('data-tabs-bound')) {
+      wrap.setAttribute('data-tabs-bound', '1');
+      wrap.querySelectorAll('.vm-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-vm');
+          wrap.querySelectorAll('.vm-tab').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          [
+            ['vision', panelV], ['mission', panelM], ['goals', panelG], ['motto', panelMo]
+          ].forEach(function (pair) {
+            var p = pair[1];
+            if (!p) return;
+            var on = pair[0] === key;
+            p.hidden = !on;
+            p.classList.toggle('is-active', on);
           });
         });
-      }
+      });
     }
     return hasAny;
   }
@@ -2169,7 +2202,7 @@
     const box = document.getElementById('noticeBoardList');
     if (!sec || !box) return false;
     const items = (list || []).filter(function (n) {
-      return n && n.active !== false && String(n.active).toLowerCase() !== 'false' && (n.title || n.body);
+      return n && n.active !== false && (n.title || n.body);
     }).slice().sort(function (a, b) {
       return (Number(a.order) || 0) - (Number(b.order) || 0);
     });
@@ -2177,10 +2210,7 @@
     if (!items.length) {
       sec.hidden = true;
       sec.setAttribute('hidden', '');
-      try {
-        var lay = document.querySelector('.berita-layout');
-        if (lay) lay.classList.add('no-notice');
-      } catch (_) {}
+      try { var lay = document.querySelector('.berita-layout'); if (lay) lay.classList.add('no-notice'); } catch (_) {}
       return false;
     }
     items.forEach(function (n) {
@@ -2210,10 +2240,9 @@
     });
     sec.hidden = false;
     sec.removeAttribute('hidden');
+    try { var lay2 = document.querySelector('.berita-layout'); if (lay2) lay2.classList.remove('no-notice'); } catch (_) {}
     return true;
   }
-
-
 
   function renderAllOptional(data) {
     data = data || {};
@@ -2243,9 +2272,14 @@
   }
 
 
-  function fillProfilIdentity(school, ppdb) {
+  function fillProfilIdentity(school) {
     const list = document.getElementById('identityList');
     if (!list || !school) return;
+    var host = '';
+    try { host = location.hostname || ''; } catch (_) {}
+    var web = (school.domain || school.website || '').trim();
+    if (!web && host && host !== 'localhost' && host !== '127.0.0.1') web = host;
+    web = web.replace(/^https?:\/\//i, '').replace(/\/$/, '');
     const rows = [
       ['Nama Sekolah', school.fullName || school.name],
       ['Status', school.accreditation ? ('Terkreditasi ' + school.accreditation) : (school.status || '')],
@@ -2254,7 +2288,7 @@
       ['Alamat', school.address],
       ['Email', school.email],
       ['WhatsApp', school.whatsapp],
-      ['Website', school.domain]
+      ['Website', web]
     ];
     list.innerHTML = '';
     rows.forEach(function (pair) {
@@ -2271,46 +2305,39 @@
     if (!card) return;
     school = school || {};
     leadership = leadership || [];
-    var person = null;
-    if (leadership.length) {
-      person = leadership[0];
-    }
+    var person = leadership.length ? leadership[0] : null;
     var name = (person && person.name) || school.principal || '';
-    if (!hasText(name)) {
-      card.hidden = true;
-      return;
-    }
+    if (!hasText(name)) { card.hidden = true; return; }
     card.hidden = false;
     var role = (person && (person.role || person.title)) || 'Kepala Sekolah';
     var org = school.name || 'SDIT Daarul Istiqomah';
     var photo = (person && (person.photo || person.image)) || school.principalPhoto || '';
     var quote = (person && (person.quote || person.sambutan || person.bio)) || school.principalQuote || '';
-    const nameEl = document.getElementById('principalName');
-    const roleEl = document.getElementById('principalRole');
-    const orgEl = document.getElementById('principalOrg');
-    const photoEl = document.getElementById('principalPhoto');
-    const quoteEl = document.getElementById('principalQuote');
+    var nameEl = document.getElementById('principalName');
+    var roleEl = document.getElementById('principalRole');
+    var orgEl = document.getElementById('principalOrg');
+    var photoEl = document.getElementById('principalPhoto');
+    var quoteEl = document.getElementById('principalQuote');
     if (nameEl) nameEl.textContent = name;
     if (roleEl) roleEl.textContent = role;
     if (orgEl) orgEl.textContent = org;
     if (photoEl) {
       photoEl.innerHTML = '';
       if (photo) {
-        const im = el('img', { alt: name });
+        var im = el('img', { alt: name });
         if (typeof withImgFallback === 'function') withImgFallback(im, photo);
         else im.src = photo;
         photoEl.appendChild(im);
       } else {
-        photoEl.appendChild(el('span', { class: 'principal-initials' }, [String(name).split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase()]));
+        var ini = String(name).split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+        photoEl.appendChild(el('span', { class: 'principal-initials' }, [ini]));
       }
     }
     if (quoteEl) {
       if (hasText(quote)) {
         quoteEl.textContent = '"' + String(quote).replace(/^["“]|["”]$/g, '') + '"';
         quoteEl.hidden = false;
-      } else {
-        quoteEl.hidden = true;
-      }
+      } else quoteEl.hidden = true;
     }
   }
 
@@ -2347,10 +2374,6 @@
         ppdb.requirements.forEach((r) => ul.appendChild(el('li', {}, [r])));
       }
     }
-
-    
-    fillProfilIdentity(school, ppdb);
-    fillPrincipalCard(school, window.__sditLiveSite && window.__sditLiveSite.leadership);
 
     document.title = `${school.name} — ${school.tagline}`;
   }

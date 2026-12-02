@@ -278,6 +278,8 @@
     });
     if (!d.visionMission) d.visionMission = { vision: '', mission: [], motto: '' };
     if (!Array.isArray(d.visionMission.mission)) d.visionMission.mission = [];
+    if (!Array.isArray(d.visionMission.goals)) d.visionMission.goals = [];
+    if (!Array.isArray(d.noticeBoard)) d.noticeBoard = [];
     if (!d.fees) d.fees = { enabled: false, title: 'Informasi Biaya Pendidikan', note: '', items: [] };
     if (!Array.isArray(d.fees.items)) d.fees.items = [];
     if (!d.complaint) d.complaint = { enabled: false, email: '', whatsapp: '', note: '' };
@@ -302,10 +304,19 @@
     set('fHours', s.jamOperasional || '');
     set('fSekolahKita', s.sekolahKitaUrl || '');
     set('fIzin', s.izinOperasional || '');
+    set('fDomain', s.domain || s.website || '');
+    set('fNpsn', s.npsn || '');
+    set('fAccred', s.accreditation || '');
     const vm = data.visionMission || {};
     set('fVision', vm.vision || '');
     set('fMission', (vm.mission || []).join('\n'));
     set('fMotto', vm.motto || '');
+    set('fGoals', (vm.goals || []).map(function (g) {
+      if (typeof g === 'string') return g;
+      var t = g.title || g.name || '';
+      var d = g.text || g.body || g.desc || '';
+      return d ? (t + ' — ' + d) : t;
+    }).filter(Boolean).join('\n'));
     const c = data.complaint || {};
     set('fComplaintEnabled', String(!!c.enabled));
     set('fComplaintNote', c.note || '');
@@ -343,9 +354,14 @@
     data.school.jamOperasional = g('fHours');
     data.school.sekolahKitaUrl = g('fSekolahKita');
     data.school.izinOperasional = g('fIzin');
+    data.school.domain = g('fDomain');
+    data.school.website = g('fDomain');
+    data.school.npsn = g('fNpsn');
+    data.school.accreditation = g('fAccred');
     data.visionMission.vision = g('fVision');
     data.visionMission.mission = g('fMission').split('\n').map((x) => x.trim()).filter(Boolean);
     data.visionMission.motto = g('fMotto');
+    data.visionMission.goals = g('fGoals').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
     data.complaint.enabled = g('fComplaintEnabled') === 'true';
     data.complaint.note = g('fComplaintNote');
     data.complaint.email = g('fComplaintEmail');

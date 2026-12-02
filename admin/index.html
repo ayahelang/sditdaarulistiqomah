@@ -518,7 +518,8 @@
       <button type="button" class="admin-tab active" role="tab" data-tab="profil" aria-selected="true">Profil</button>
       <button type="button" class="admin-tab" role="tab" data-tab="akademik" aria-selected="false">Akademik</button>
       <button type="button" class="admin-tab" role="tab" data-tab="media" aria-selected="false">Media</button>
-      <button type="button" class="admin-tab" role="tab" data-tab="pengumuman" aria-selected="false">Pengumuman</button>
+      <button type="button" class="admin-tab" role="tab" data-tab="pengumuman" aria-selected="false">Pengumuman (Popup)</button>
+      <button type="button" class="admin-tab" role="tab" data-tab="papan" aria-selected="false">Papan Pengumuman</button>
       <button type="button" class="admin-tab" role="tab" data-tab="carousel" aria-selected="false">Carousel</button>
       <button type="button" class="admin-tab" role="tab" data-tab="berita" aria-selected="false">Berita</button>
       <button type="button" class="admin-tab" role="tab" data-tab="video" aria-selected="false">Video</button>
@@ -549,7 +550,14 @@
         <div><label>Jam operasional</label><input id="fHours" type="text" placeholder="Senin–Jumat 07.00–15.00"></div>
         <div><label>URL Sekolah Kita / profil resmi</label><input id="fSekolahKita" type="url" placeholder="https://…"></div>
       </div>
-      <label>Izin operasional (opsional)</label><input id="fIzin" type="text" placeholder="Nomor SK / izin">
+      <div class="row">
+        <div><label>Website / domain publik</label><input id="fDomain" type="text" placeholder="contoh: sditdaarulistiqomah.sch.id"></div>
+        <div><label>NPSN</label><input id="fNpsn" type="text" placeholder="70045471"></div>
+      </div>
+      <div class="row">
+        <div><label>Akreditasi</label><input id="fAccred" type="text" placeholder="A"></div>
+        <div><label>Izin operasional (opsional)</label><input id="fIzin" type="text" placeholder="Nomor SK / izin"></div>
+      </div>
     </div>
 <div class="admin-card">
       <h2>Visi &amp; Misi</h2>
@@ -557,8 +565,10 @@
       <textarea id="fVision" rows="3" placeholder="Kosongkan jika belum ingin ditampilkan"></textarea>
       <label>Misi (satu baris per poin)</label>
       <textarea id="fMission" rows="5" placeholder="Poin misi 1&#10;Poin misi 2"></textarea>
-      <label>Motto</label>
-      <input id="fMotto" type="text" placeholder="Opsional">
+      <label>Motto sekolah</label>
+      <input id="fMotto" type="text" placeholder="Opsional — tampil di tab Motto">
+      <label>Tujuan pendidikan (satu baris per tujuan; boleh format: Judul — deskripsi)</label>
+      <textarea id="fGoals" rows="5" placeholder="Lulusan Hafal Juz 30 — Siswa mampu membaca Al-Qur'an dengan tartil&#10;Unggul Akademik — Siap ke jenjang berikutnya"></textarea>
     </div>
 <div class="admin-card">
       <h2>Pimpinan</h2>
@@ -736,7 +746,7 @@
 <div class="admin-tab-panel" id="tab-papan" role="tabpanel" data-tab-panel="papan">
   <div class="admin-card">
     <h2>Papan Pengumuman</h2>
-    <p class="hint">Muncul di menu <strong>Info lainnya → Papan Pengumuman</strong> hanya jika ada item aktif. Jika kosong, menu disembunyikan.</p>
+    <p class="hint">Ini <strong>bukan</strong> popup. Tampil di <strong>samping kanan Berita & Artikel</strong> jika ada item aktif. Data: Google Sheets field <code>noticeBoard</code>.</p>
     <div class="list" id="noticeBoardList"></div>
     <div class="actions">
       <button class="btn btn-primary" type="button" id="btnAddNoticeBoard">+ Tambah pengumuman</button>
