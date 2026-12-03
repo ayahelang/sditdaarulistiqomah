@@ -1,0 +1,10 @@
+Patch toolbar 1 baris (galeri foto, video, berita)
+================================================
+File: css/style.css
+
+- Search + Terbaru/Terlama selalu satu baris (termasuk mobile)
+- Kotak cari boleh lebih sempit; tombol sort tidak wrap ke bawah
+- Berita/artikel (#articlesToolbar) ikut sama
+
+Timpa css/style.css di repo produksi & trial, commit, push.
+Hard refresh HP (atau clear cache).
